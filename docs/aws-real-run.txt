@@ -1,0 +1,116 @@
+=== REAL AWS RUN: nextwork-vpc-peering  2026-12-02 19:30 CST  region us-east-1 ===
+AMI (AL2023 latest via SSM): ami-000d209a4fc9822c4
+$ terraform init -input=false -no-color
+Initializing the backend...
+Initializing provider plugins...
+- Finding hashicorp/aws versions matching "~> 5.70"...
+- Installing hashicorp/aws v5.100.0...
+- Installed hashicorp/aws v5.100.0 (signed by HashiCorp)
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+Terraform has been successfully initialized!
+$ terraform apply -auto-approve -input=false -no-color -var ami_id=ami-000d209a4fc9822c4 -var project_tag=nextwork-vpc-peering
+aws_vpc.v["1"]: Creating...
+aws_vpc.v["2"]: Creating...
+aws_vpc.v["1"]: Creation complete after 12s [id=vpc-01da815b224a66d3f]
+aws_vpc.v["2"]: Creation complete after 12s [id=vpc-0ac881bf8d033d79b]
+aws_internet_gateway.igw["2"]: Creating...
+aws_internet_gateway.igw["1"]: Creating...
+aws_subnet.pub["2"]: Creating...
+aws_vpc_peering_connection.p: Creating...
+aws_subnet.pub["1"]: Creating...
+aws_security_group.sg["2"]: Creating...
+aws_security_group.sg["1"]: Creating...
+aws_internet_gateway.igw["1"]: Creation complete after 0s [id=igw-01c9ea6af59a7e4a9]
+aws_internet_gateway.igw["2"]: Creation complete after 0s [id=igw-065e4e981feb06cc4]
+aws_vpc_peering_connection.p: Creation complete after 0s [id=pcx-0cc51355a13185ce3]
+aws_route_table.rt["1"]: Creating...
+aws_route_table.rt["2"]: Creating...
+aws_security_group.sg["1"]: Creation complete after 2s [id=sg-0740bd1132f71bd01]
+aws_route_table.rt["1"]: Creation complete after 2s [id=rtb-05b41eb425042fee8]
+aws_security_group.sg["2"]: Creation complete after 2s [id=sg-08cdef08ab0fe670d]
+aws_route_table.rt["2"]: Creation complete after 3s [id=rtb-0ee6ff0f522c8ab2b]
+aws_subnet.pub["1"]: Creation complete after 10s [id=subnet-0a4651dd7a996d720]
+aws_subnet.pub["2"]: Creation complete after 10s [id=subnet-0077247ff0b8713e1]
+aws_route_table_association.a["2"]: Creating...
+aws_route_table_association.a["1"]: Creating...
+aws_instance.i["1"]: Creating...
+aws_instance.i["2"]: Creating...
+aws_route_table_association.a["1"]: Creation complete after 1s [id=rtbassoc-09ad5e777b677a158]
+aws_route_table_association.a["2"]: Creation complete after 1s [id=rtbassoc-0d16bad17a2458b5d]
+aws_instance.i["2"]: Creation complete after 13s [id=i-083182ab4fc78b3e3]
+aws_instance.i["1"]: Creation complete after 13s [id=i-0ec031cbd607c9440]
+Apply complete! Resources: 15 added, 0 changed, 0 destroyed.
+Outputs:
+instance_private_ips = {
+}
+peering_id = "pcx-0cc51355a13185ce3"
+subnet_ids = {
+}
+vpc_ids = {
+}
+$ terraform output -no-color
+instance_private_ips = {
+}
+peering_id = "pcx-0cc51355a13185ce3"
+subnet_ids = {
+}
+vpc_ids = {
+}
+$ python3 checks.py
+PASS: peering connection is active (active)
+PASS: peering links VPC 1 and VPC 2
+PASS: VPC 1 routes 10.2.0.0/16 via the peering connection
+PASS: VPC 2 routes 10.1.0.0/16 via the peering connection
+PASS: instance 1 IP is inside VPC 1
+PASS: instance 2 IP is inside VPC 2
+ALL 6 CHECKS PASSED
+$ ./real-extra.sh
+--- peering connection status
+active	10.1.0.0/16	10.2.0.0/16
+--- from VPC 1 instance: ping VPC 2 instance private IP 10.2.0.181
+ip-10-1-0-133.ec2.internal
+4 packets transmitted, 4 received, 0% packet loss, time 3107ms
+rtt min/avg/max/mdev = 0.288/0.773/2.053/0.741 ms
+=== checks finished 19:31 CST ===
+=== TEARDOWN 2026-12-02 19:31 CST ===
+$ terraform destroy -auto-approve -input=false -no-color -var ami_id=ami-000d209a4fc9822c4 -var project_tag=nextwork-vpc-peering
+aws_route_table_association.a["2"]: Destroying... [id=rtbassoc-0d16bad17a2458b5d]
+aws_route_table_association.a["1"]: Destroying... [id=rtbassoc-09ad5e777b677a158]
+aws_instance.i["1"]: Destroying... [id=i-0ec031cbd607c9440]
+aws_instance.i["2"]: Destroying... [id=i-083182ab4fc78b3e3]
+aws_route_table_association.a["2"]: Destruction complete after 1s
+aws_route_table_association.a["1"]: Destruction complete after 1s
+aws_route_table.rt["2"]: Destroying... [id=rtb-0ee6ff0f522c8ab2b]
+aws_route_table.rt["1"]: Destroying... [id=rtb-05b41eb425042fee8]
+aws_route_table.rt["2"]: Destruction complete after 0s
+aws_route_table.rt["1"]: Destruction complete after 0s
+aws_internet_gateway.igw["1"]: Destroying... [id=igw-01c9ea6af59a7e4a9]
+aws_internet_gateway.igw["2"]: Destroying... [id=igw-065e4e981feb06cc4]
+aws_vpc_peering_connection.p: Destroying... [id=pcx-0cc51355a13185ce3]
+aws_vpc_peering_connection.p: Destruction complete after 13s
+aws_instance.i["1"]: Destruction complete after 30s
+aws_instance.i["2"]: Destruction complete after 30s
+aws_security_group.sg["1"]: Destroying... [id=sg-0740bd1132f71bd01]
+aws_security_group.sg["2"]: Destroying... [id=sg-08cdef08ab0fe670d]
+aws_subnet.pub["1"]: Destroying... [id=subnet-0a4651dd7a996d720]
+aws_subnet.pub["2"]: Destroying... [id=subnet-0077247ff0b8713e1]
+aws_subnet.pub["2"]: Destruction complete after 1s
+aws_subnet.pub["1"]: Destruction complete after 1s
+aws_security_group.sg["2"]: Destruction complete after 1s
+aws_security_group.sg["1"]: Destruction complete after 1s
+aws_internet_gateway.igw["2"]: Destruction complete after 30s
+aws_internet_gateway.igw["1"]: Destruction complete after 30s
+aws_vpc.v["1"]: Destroying... [id=vpc-01da815b224a66d3f]
+aws_vpc.v["2"]: Destroying... [id=vpc-0ac881bf8d033d79b]
+aws_vpc.v["2"]: Destruction complete after 1s
+aws_vpc.v["1"]: Destruction complete after 1s
+Destroy complete! Resources: 15 destroyed.
+$ terraform state list   (should be empty)
+$ aws resourcegroupstaggingapi get-resources --tag-filters Key=Project,Values=nextwork-vpc-peering
+arn:aws:ec2:us-east-1:<ACCOUNT_ID>:volume/vol-012dd188afd785fc4	arn:aws:ec2:us-east-1:<ACCOUNT_ID>:volume/vol-08a08ed33cd285ca0	arn:aws:ec2:us-east-1:<ACCOUNT_ID>:instance/i-083182ab4fc78b3e3	arn:aws:ec2:us-east-1:<ACCOUNT_ID>:instance/i-0ec031cbd607c9440	arn:aws:ec2:us-east-1:<ACCOUNT_ID>:vpc-peering-connection/pcx-0cc51355a13185ce3
+(the tagging API can still list just-terminated instances/volumes for a while; direct checks below are authoritative)
+$ live EC2 instances / volumes / VPCs tagged Project=nextwork-vpc-peering (should be empty)
+=== teardown verified 19:32 CST ===
